@@ -1,25 +1,44 @@
 {
   "expo": {
-    "name": "ama-app",
-    "slug": "ama-app",
+    "name": "AMA Inmuebles",
+    "slug": "ama-inmuebles",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "mx.amainmuebles.app"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1f4e6e",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "mx.amainmuebles.app"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-video",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "AMA necesita acceso a tus fotos y videos para publicar tu propiedad."
+        }
+      ]
+    ],
+    "scheme": "amainmuebles",
+    "experiments": {
+      "baseUrl": "/ama-inmuebles-app",
+      "typedRoutes": false
     }
   }
 }

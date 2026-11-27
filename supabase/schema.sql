@@ -1,0 +1,114 @@
+-- AMA Inmuebles y Capital · esquema de base de datos (Supabase / PostgreSQL)
+-- Ejecutar completo en Supabase > SQL Editor en un proyecto nuevo.
+
+-- ---------- Perfiles y roles ----------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  full_name text,
+  phone text,
+  role text not null default 'cliente' check (role in ('cliente', 'admin')),
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id) values (new.id) on conflict do nothing;
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+$$;
+
+-- ---------- Propiedades ----------
+create table if not exists public.properties (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null default auth.uid() references auth.users on delete cascade,
+  status text not null default 'en_revision' check (status in ('en_revision', 'publicada', 'rechazada')),
+  operacion text not null check (operacion in ('venta', 'renta')),
+  giro text not null check (giro in ('industrial', 'comercial', 'residencial')),
+  tipo text not null,
+  municipio text not null,
+  direccion text not null,
+  precio numeric,
+  moneda text not null default 'MXN' check (moneda in ('MXN', 'USD')),
+  terreno_m2 numeric,
+  construccion_m2 numeric,
+  altura_m numeric,
+  kva numeric,
+  andenes int,
+  carga_ton_m2 numeric,
+  recamaras int,
+  banos numeric,
+  estacionamientos int,
+  descripcion text,
+  fotos text[] not null default '{}',   -- rutas dentro del bucket "media"
+  video text,                            -- ruta dentro del bucket "media"
+  sesion text check (sesion in ('fotos', 'fotos_video', 'fotos_video_dron')),
+  created_at timestamptz not null default now(),
+  published_at timestamptz
+);
+create index if not exists properties_status_idx on public.properties (status, published_at desc);
+
+-- Datos de contacto del propietario: tabla aparte para que nunca sean públicos.
+create table if not exists public.property_contacts (
+  property_id uuid primary key references public.properties on delete cascade,
+  nombre text not null,
+  telefono text not null,
+  email text
+);
+
+-- Interesados ("Me interesa")
+create table if not exists public.leads (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references public.properties on delete cascade,
+  nombre text not null check (char_length(nombre) between 2 and 120),
+  telefono text not null check (char_length(telefono) between 7 and 30),
+  mensaje text check (char_length(mensaje) <= 400),
+  created_at timestamptz not null default now()
+);
+
+-- ---------- Reglas de acceso (RLS) ----------
+alter table public.profiles enable row level security;
+alter table public.properties enable row level security;
+alter table public.property_contacts enable row level security;
+alter table public.leads enable row level security;
+
+create policy "perfil propio o admin" on public.profiles for select using (id = auth.uid() or public.is_admin());
+create policy "editar perfil propio" on public.profiles for update using (id = auth.uid())
+  with check (id = auth.uid() and role = (select role from public.profiles where id = auth.uid()));
+
+create policy "ver publicadas, propias o admin" on public.properties for select
+  using (status = 'publicada' or owner_id = auth.uid() or public.is_admin());
+create policy "propietario envía a revisión" on public.properties for insert to authenticated
+  with check (owner_id = auth.uid() and status = 'en_revision' and published_at is null);
+create policy "solo admin modifica" on public.properties for update using (public.is_admin());
+create policy "solo admin borra" on public.properties for delete using (public.is_admin());
+
+create policy "contacto: propietario crea" on public.property_contacts for insert to authenticated
+  with check (exists (select 1 from public.properties p where p.id = property_id and p.owner_id = auth.uid()));
+create policy "contacto: propietario o admin lee" on public.property_contacts for select
+  using (public.is_admin() or exists (select 1 from public.properties p where p.id = property_id and p.owner_id = auth.uid()));
+
+create policy "cualquiera deja sus datos en una publicada" on public.leads for insert to anon, authenticated
+  with check (exists (select 1 from public.properties p where p.id = property_id and p.status = 'publicada'));
+create policy "solo admin ve interesados" on public.leads for select using (public.is_admin());
+
+-- ---------- Archivos (fotos y videos) ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 52428800, array['image/jpeg','image/png','image/webp','image/heic','video/mp4','video/quicktime'])
+on conflict (id) do nothing;
+
+create policy "subir a su carpeta" on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "admin borra archivos" on storage.objects for delete using (bucket_id = 'media' and public.is_admin());
+
+-- ---------- Primer administrador ----------
+-- Después de crear tu cuenta en la app, ejecuta (con tu correo):
+-- update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'TU_CORREO');
