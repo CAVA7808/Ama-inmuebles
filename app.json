@@ -37,7 +37,7 @@
     ],
     "scheme": "amainmuebles",
     "experiments": {
-      "baseUrl": "/ama-inmuebles-app",
+      "baseUrl": "/ma-inmuebles-app",
       "typedRoutes": false
     }
   }
