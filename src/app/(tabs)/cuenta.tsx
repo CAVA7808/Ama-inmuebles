@@ -19,12 +19,12 @@ function Login() {
   async function send() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setMsg('Escribe un correo válido.'); return; }
     const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
-    if (error) setMsg('No se pudo enviar el código. Intenta en un minuto.');
+    if (error) setMsg(`No se pudo enviar el código (${error.message}). Intenta en un minuto.`);
     else { setSent(true); setMsg('Te enviamos un código de 6 dígitos a tu correo.'); }
   }
   async function verify() {
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
-    if (error) setMsg('El código no es correcto o ya venció. Pide uno nuevo.');
+    if (error) setMsg(`El código no es correcto o ya venció (${error.message}). Pide uno nuevo.`);
   }
 
   return (
