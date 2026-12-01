@@ -1,5 +1,5 @@
 -- AMA Inmuebles y Capital · esquema de base de datos (Supabase / PostgreSQL)
--- Ejecutar completo en Supabase > SQL Editor en un proyecto nuevo.
+-- Ejecutar completo en Supabase > SQL Editor. Se puede volver a correr sin errores.
 
 -- ---------- Perfiles y roles ----------
 create table if not exists public.profiles (
@@ -80,24 +80,34 @@ alter table public.properties enable row level security;
 alter table public.property_contacts enable row level security;
 alter table public.leads enable row level security;
 
+drop policy if exists "perfil propio o admin" on public.profiles;
 create policy "perfil propio o admin" on public.profiles for select using (id = auth.uid() or public.is_admin());
+drop policy if exists "editar perfil propio" on public.profiles;
 create policy "editar perfil propio" on public.profiles for update using (id = auth.uid())
   with check (id = auth.uid() and role = (select role from public.profiles where id = auth.uid()));
 
+drop policy if exists "ver publicadas, propias o admin" on public.properties;
 create policy "ver publicadas, propias o admin" on public.properties for select
   using (status = 'publicada' or owner_id = auth.uid() or public.is_admin());
+drop policy if exists "propietario envía a revisión" on public.properties;
 create policy "propietario envía a revisión" on public.properties for insert to authenticated
   with check (owner_id = auth.uid() and status = 'en_revision' and published_at is null);
+drop policy if exists "solo admin modifica" on public.properties;
 create policy "solo admin modifica" on public.properties for update using (public.is_admin());
+drop policy if exists "solo admin borra" on public.properties;
 create policy "solo admin borra" on public.properties for delete using (public.is_admin());
 
+drop policy if exists "contacto: propietario crea" on public.property_contacts;
 create policy "contacto: propietario crea" on public.property_contacts for insert to authenticated
   with check (exists (select 1 from public.properties p where p.id = property_id and p.owner_id = auth.uid()));
+drop policy if exists "contacto: propietario o admin lee" on public.property_contacts;
 create policy "contacto: propietario o admin lee" on public.property_contacts for select
   using (public.is_admin() or exists (select 1 from public.properties p where p.id = property_id and p.owner_id = auth.uid()));
 
+drop policy if exists "cualquiera deja sus datos en una publicada" on public.leads;
 create policy "cualquiera deja sus datos en una publicada" on public.leads for insert to anon, authenticated
   with check (exists (select 1 from public.properties p where p.id = property_id and p.status = 'publicada'));
+drop policy if exists "solo admin ve interesados" on public.leads;
 create policy "solo admin ve interesados" on public.leads for select using (public.is_admin());
 
 -- ---------- Archivos (fotos y videos) ----------
@@ -105,8 +115,10 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('media', 'media', true, 52428800, array['image/jpeg','image/png','image/webp','image/heic','video/mp4','video/quicktime'])
 on conflict (id) do nothing;
 
+drop policy if exists "subir a su carpeta" on storage.objects;
 create policy "subir a su carpeta" on storage.objects for insert to authenticated
   with check (bucket_id = 'media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "admin borra archivos" on storage.objects;
 create policy "admin borra archivos" on storage.objects for delete using (bucket_id = 'media' and public.is_admin());
 
 -- ---------- Primer administrador ----------
