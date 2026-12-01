@@ -26,7 +26,7 @@ npx expo start        # escanea el QR con la app Expo Go, o pulsa "w" para web
 ## 3. Sitio web en GitHub Pages (gratis)
 1. En el repositorio: **Settings > Pages > Source: GitHub Actions**.
 2. En **Settings > Secrets and variables > Actions** agrega `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`. El WhatsApp (81 1795 3766) y el correo (amacorporativo@gmail.com) de AMA ya vienen configurados en el código.
-3. Cada push a `main` publica en `https://<usuario>.github.io/ma-inmuebles-app/`.
+3. Cada push a `main` publica en `https://<usuario>.github.io/Ama-inmuebles/`.
 4. **Dominio propio después:** en Settings > Pages agrega el dominio, crea el registro DNS que indica GitHub y cambia `experiments.baseUrl` en `app.json` a `""`.
 
 ## 4. App en App Store y Google Play
