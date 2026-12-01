@@ -25,6 +25,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx tsc --noEmit
+      - name: Revisar llaves de Supabase
+        env:
+          URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
+          KEY: ${{ secrets.EXPO_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          URL=$(printf '%s' "$URL" | tr -d '[:space:]' | sed 's#/*$##'); KEY=$(printf '%s' "$KEY" | tr -d '[:space:]')
+          PAYLOAD=$(printf '%s' "$KEY" | cut -d. -f2 | tr '_-' '/+'); while [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD="$PAYLOAD="; done
+          INFO=$(printf '%s' "$PAYLOAD" | base64 -d 2>/dev/null | grep -oE '"(ref|role)":"[^"]*"' | tr '\n' ' ')
+          CODE=$(curl -s -o /tmp/r.txt -w '%{http_code}' -H "apikey: $KEY" "$URL/auth/v1/settings")
+          echo "::notice::URL host: ${URL#https://} | largo de la llave: ${#KEY} | contenido: ${INFO:-no es una llave eyJ valida} | respuesta Supabase: $CODE"
+          if [ "$CODE" != "200" ]; then echo "::error::Supabase rechazo la llave ($CODE): $(head -c 200 /tmp/r.txt)"; exit 1; fi
       - run: npx expo export --platform web
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.EXPO_PUBLIC_SUPABASE_URL }}
