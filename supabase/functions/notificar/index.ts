@@ -4,10 +4,10 @@
 // Secretos (supabase secrets set ...):
 //   RESEND_API_KEY        llave de https://resend.com para mandar correo
 //   AVISOS_EMAIL_FROM     remitente verificado, p. ej. "AMA <avisos@amainmuebles.mx>"
-//   AVISOS_EMAIL_TO       correo del equipo AMA que recibe los avisos
+//   AVISOS_EMAIL_TO       correo del equipo AMA que recibe los avisos (amacorporativo@gmail.com)
 //   WHATSAPP_TOKEN        token permanente de WhatsApp Cloud API (Meta for Developers)
 //   WHATSAPP_PHONE_ID     id del número emisor en WhatsApp Cloud API
-//   WHATSAPP_TO           WhatsApp del equipo AMA, formato 5218112345678
+//   WHATSAPP_TO           WhatsApp del equipo AMA: 528117953766
 //   WHATSAPP_TEMPLATE     nombre de la plantilla aprobada (1 variable de texto en el cuerpo)
 //   WEBHOOK_SECRET        el mismo valor que pongas en el encabezado x-webhook-secret del webhook
 // Cualquier canal sin sus secretos simplemente se omite.

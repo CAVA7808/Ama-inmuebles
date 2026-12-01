@@ -3,7 +3,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { Field } from '../../components/Field';
-import { cap, money, specs, whatsappLink, type Property } from '../../lib/catalog';
+import { AMA_EMAIL, AMA_TEL, cap, money, specs, whatsappLink, type Property } from '../../lib/catalog';
 import { mediaUrl, supabase } from '../../lib/supabase';
 import { colors, ui } from '../../lib/theme';
 
@@ -77,6 +77,7 @@ export default function Detalle() {
             <Text style={ui.btnText}>Escríbenos por WhatsApp</Text>
           </Pressable>
         ) : null}
+        <Text style={ui.muted} selectable>WhatsApp {AMA_TEL} · {AMA_EMAIL}</Text>
         <Text style={ui.legend}>Me interesa</Text>
         <View style={ui.row}>
           <Field label="Nombre" value={nombre} onChangeText={setNombre} autoComplete="name" />

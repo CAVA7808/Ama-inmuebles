@@ -83,6 +83,13 @@ export function specs(p: Property): string[] {
 }
 
 /** Número de WhatsApp de AMA en formato internacional sin "+", p. ej. 5218112345678. */
-export const WHATSAPP = process.env.EXPO_PUBLIC_AMA_WHATSAPP ?? '';
-export const whatsappLink = (text: string, phone = WHATSAPP) =>
-  phone ? `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}` : null;
+export const WHATSAPP = process.env.EXPO_PUBLIC_AMA_WHATSAPP || '528117953766';
+export const AMA_TEL = '81 1795 3766';
+export const AMA_EMAIL = process.env.EXPO_PUBLIC_AMA_EMAIL || 'amacorporativo@gmail.com';
+
+/** Enlace wa.me; acepta números de 10 dígitos de México y les antepone 52. */
+export function whatsappLink(text: string, phone: string = WHATSAPP): string | null {
+  let d = phone.replace(/\D/g, '');
+  if (d.length === 10) d = '52' + d;
+  return d.length >= 11 ? `https://wa.me/${d}?text=${encodeURIComponent(text)}` : null;
+}

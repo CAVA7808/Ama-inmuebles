@@ -25,7 +25,7 @@ npx expo start        # escanea el QR con la app Expo Go, o pulsa "w" para web
 
 ## 3. Sitio web en GitHub Pages (gratis)
 1. En el repositorio: **Settings > Pages > Source: GitHub Actions**.
-2. En **Settings > Secrets and variables > Actions** agrega `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` y `EXPO_PUBLIC_AMA_WHATSAPP`.
+2. En **Settings > Secrets and variables > Actions** agrega `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`. El WhatsApp (81 1795 3766) y el correo (amacorporativo@gmail.com) de AMA ya vienen configurados en el código.
 3. Cada push a `main` publica en `https://<usuario>.github.io/ama-inmuebles-app/`.
 4. **Dominio propio después:** en Settings > Pages agrega el dominio, crea el registro DNS que indica GitHub y cambia `experiments.baseUrl` en `app.json` a `""`.
 
@@ -44,8 +44,8 @@ Para probar en Android antes de publicar: `npx eas-cli@latest build --platform a
 3. Publica la función y sus secretos:
 ```
 npx supabase functions deploy notificar --no-verify-jwt
-npx supabase secrets set RESEND_API_KEY=... AVISOS_EMAIL_FROM="AMA <avisos@tudominio>" AVISOS_EMAIL_TO=... \
-  WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=... WHATSAPP_TO=521... WHATSAPP_TEMPLATE=aviso_ama WEBHOOK_SECRET=...
+npx supabase secrets set RESEND_API_KEY=... AVISOS_EMAIL_FROM="AMA <avisos@tudominio>" AVISOS_EMAIL_TO=amacorporativo@gmail.com \
+  WHATSAPP_TOKEN=... WHATSAPP_PHONE_ID=... WHATSAPP_TO=528117953766 WHATSAPP_TEMPLATE=aviso_ama WEBHOOK_SECRET=...
 ```
 4. En **Database > Webhooks** crea dos webhooks (INSERT en `properties` y en `leads`) hacia la función `notificar`, con el encabezado `x-webhook-secret` igual a `WEBHOOK_SECRET`.
 
