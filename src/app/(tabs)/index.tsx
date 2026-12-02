@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, Text, View, useWindowDimensions } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Link, useFocusEffect } from 'expo-router';
 import { Choice } from '../../components/Field';
 import { PropertyCard } from '../../components/PropertyCard';
 import { MUNICIPIOS, type Giro, type Operacion, type Property } from '../../lib/catalog';
@@ -34,6 +34,12 @@ export default function Catalogo() {
     <View style={{ gap: 14, paddingBottom: 6 }}>
       <Text style={ui.h1}>Naves, locales y casas en el área metropolitana de Monterrey</Text>
       <Text style={ui.muted}>Cada inmueble pasa por revisión legal de nuestro equipo de abogados antes de publicarse.</Text>
+      <Link href="/poliza" asChild>
+        <Pressable style={StyleSheet.flatten([ui.notice, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }])} accessibilityRole="link">
+          <Text style={{ color: colors.ink, flexShrink: 1 }}><Text style={{ fontWeight: '700' }}>¿Rentas tu inmueble?</Text> Protégelo con nuestra póliza jurídica: investigación del inquilino, contrato y juicio con abogados propios.</Text>
+          <Text style={{ color: colors.accent, fontWeight: '700' }}>Contratar póliza →</Text>
+        </Pressable>
+      </Link>
       <Choice label="Operación" value={op} onChange={setOp} options={[{ value: null, label: 'Todas' }, { value: 'venta', label: 'Venta' }, { value: 'renta', label: 'Renta' }]} />
       <Choice label="Giro" value={giro} onChange={setGiro} options={[{ value: null, label: 'Todos' }, { value: 'industrial', label: 'Industrial' }, { value: 'comercial', label: 'Comercial' }, { value: 'residencial', label: 'Residencial' }]} />
       <Choice label="Municipio" value={mun} onChange={setMun} options={[{ value: null, label: 'Todos' }, ...MUNICIPIOS.map((m) => ({ value: m, label: m }))]} />

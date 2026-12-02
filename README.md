@@ -6,7 +6,8 @@ Una sola base de código genera **la app de iOS, la app de Android y el sitio we
 - **Propiedades:** catálogo con filtros por operación, giro y municipio; ficha con fotos, video, botón de WhatsApp y formulario "Me interesa".
 - **Publicar:** el propietario llena los datos, sube hasta 12 fotos y un video, o pide una sesión de fotos AMA.
 - **Mi cuenta:** entrada con código por correo (sin contraseña) y estado de sus propiedades enviadas.
-- **Panel AMA** (solo administradores): aprobar, rechazar o retirar propiedades; ver datos del propietario; responder interesados por WhatsApp o correo.
+- **Póliza jurídica:** cotizador por paquete, solicitud con datos del arrendador, inquilino y obligado solidario, y carga privada de documentos.
+- **Panel AMA** (solo administradores): aprobar, rechazar o retirar propiedades; ver datos del propietario; responder interesados por WhatsApp o correo; revisar solicitudes de póliza, abrir documentos y emitir la póliza.
 - **Avisos automáticos** (opcional): correo y WhatsApp al equipo cuando llega una propiedad o un interesado.
 
 ## 1. Base de datos (Supabase), una sola vez
@@ -16,6 +17,9 @@ Una sola base de código genera **la app de iOS, la app de Android y el sitio we
 4. Copia `.env.example` como `.env` y llena `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY` (Settings > API).
 5. Entra a la app con tu correo y luego, en SQL Editor, hazte administrador:
    `update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'TU_CORREO');`
+
+### Pólizas jurídicas (proyectos ya creados)
+Si tu base se creó antes del 1-dic-2026, corre una vez `supabase/migrations/002_polizas.sql` en el SQL Editor. Crea la tabla de solicitudes de póliza y la carpeta privada `polizas` para documentos (INE, comprobantes), que solo ven el cliente que los subió y los administradores.
 
 ## 2. Probar en tu computadora
 ```

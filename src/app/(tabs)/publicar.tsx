@@ -94,7 +94,7 @@ export default function Publicar() {
       <Choice label="Giro" value={giro} onChange={(g) => { setGiro(g); setTipo(null); }} options={[{ value: 'industrial', label: 'Industrial' }, { value: 'comercial', label: 'Comercial' }, { value: 'residencial', label: 'Residencial' }]} />
       {giro ? <Choice label="Tipo" value={tipo} onChange={setTipo} options={TIPOS[giro].map((t) => ({ value: t, label: t }))} /> : null}
       <Choice label="Municipio" value={mun} onChange={setMun} options={MUNICIPIOS.map((m) => ({ value: m, label: m }))} />
-      <Field label="Colonia, parque industrial o calle" value={f.direccion ?? ''} onChangeText={set('direccion')} maxLength={160} />
+      <View style={ui.row}><Field label="Colonia, parque industrial o calle" value={f.direccion ?? ''} onChangeText={set('direccion')} maxLength={160} /></View>
       <View style={ui.row}>
         <Field label={op === 'renta' ? 'Renta mensual' : 'Precio'} value={f.precio ?? ''} onChangeText={set('precio')} keyboardType="numeric" />
         <Choice label="Moneda" value={moneda} onChange={setMoneda} options={[{ value: 'MXN', label: 'MXN' }, { value: 'USD', label: 'USD' }]} />

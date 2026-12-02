@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Link, Stack, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Linking, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
@@ -71,7 +71,10 @@ export default function Detalle() {
             </View>
           ))}
         </View>
-        <View style={ui.notice}><Text style={{ color: colors.ink }}>Inmueble con revisión legal AMA. Al rentar, puedes contratar nuestra póliza jurídica de arrendamiento.</Text></View>
+        <View style={ui.notice}>
+          <Text style={{ color: colors.ink }}>Inmueble con revisión legal AMA. Al rentar, puedes contratar nuestra póliza jurídica de arrendamiento.</Text>
+          {p.operacion === 'renta' ? <Link href={{ pathname: '/poliza', params: { paquete: p.giro === 'residencial' ? 'plus' : p.giro } }} style={{ color: colors.accent, fontWeight: '700', marginTop: 6 }}>Contratar póliza jurídica →</Link> : null}
+        </View>
         {wa ? (
           <Pressable style={[ui.btn, { backgroundColor: '#1f7a4d' }]} onPress={() => Linking.openURL(wa)} accessibilityRole="link">
             <Text style={ui.btnText}>Escríbenos por WhatsApp</Text>

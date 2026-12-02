@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { Choice } from '../components/Field';
 import { Cover } from '../components/PropertyCard';
+import { PolizasAdmin } from '../components/PolizasAdmin';
 import { money, SESIONES, whatsappLink, type Property } from '../lib/catalog';
 import { useAuth } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -10,7 +11,7 @@ import { colors, ui } from '../lib/theme';
 
 type Contact = { property_id: string; nombre: string; telefono: string; email: string | null };
 type Lead = { id: string; property_id: string; nombre: string; telefono: string; mensaje: string | null; created_at: string };
-type Tab = 'pend' | 'pub' | 'leads';
+type Tab = 'pend' | 'pub' | 'leads' | 'polizas';
 
 export default function Panel() {
   const { isAdmin, loading } = useAuth();
@@ -46,8 +47,9 @@ export default function Panel() {
 
   return (
     <ScrollView style={ui.screen} contentContainerStyle={[ui.pad, { maxWidth: 900, width: '100%', alignSelf: 'center' }]}>
-      <Choice label="Ver" value={tab} onChange={setTab} options={[{ value: 'pend', label: 'Por revisar' }, { value: 'pub', label: 'Publicadas' }, { value: 'leads', label: 'Interesados' }]} />
-      {tab !== 'leads' ? (list.length ? list.map((p) => {
+      <Choice label="Ver" value={tab} onChange={setTab} options={[{ value: 'pend', label: 'Por revisar' }, { value: 'pub', label: 'Publicadas' }, { value: 'leads', label: 'Interesados' }, { value: 'polizas', label: 'Pólizas' }]} />
+      {tab === 'polizas' ? <PolizasAdmin /> : null}
+      {tab === 'polizas' ? null : tab !== 'leads' ? (list.length ? list.map((p) => {
         const c = contacts[p.id];
         const wa = c ? whatsappLink(`Hola ${c.nombre}, te escribimos de AMA Inmuebles y Capital sobre tu ${p.tipo.toLowerCase()} en ${p.municipio}.`, c.telefono) : null;
         return (

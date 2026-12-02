@@ -5,6 +5,7 @@ import { Field } from '../../components/Field';
 import { Cover } from '../../components/PropertyCard';
 import { money, STATUS_LABEL, type Property } from '../../lib/catalog';
 import { useAuth } from '../../lib/auth';
+import { mxn, PAQUETES, POLIZA_STATUS, type PolicyRequest } from '../../lib/polizas';
 import { supabase } from '../../lib/supabase';
 import { colors, ui } from '../../lib/theme';
 
@@ -43,11 +44,14 @@ function Login() {
 export default function Cuenta() {
   const { session, isAdmin } = useAuth();
   const [mine, setMine] = useState<Property[]>([]);
+  const [polizas, setPolizas] = useState<PolicyRequest[]>([]);
 
   useFocusEffect(useCallback(() => {
     if (!session) return;
     supabase.from('properties').select('*').eq('owner_id', session.user.id).order('created_at', { ascending: false })
       .then(({ data }) => setMine((data ?? []) as Property[]));
+    supabase.from('policy_requests').select('*').eq('owner_id', session.user.id).order('created_at', { ascending: false })
+      .then(({ data }) => setPolizas((data ?? []) as PolicyRequest[]));
   }, [session]));
 
   return (
@@ -66,6 +70,19 @@ export default function Cuenta() {
             </View>
           </View>
         )) : <Text style={ui.muted}>Aún no envías propiedades. Hazlo desde la pestaña Publicar.</Text>}
+        <Text style={ui.h2}>Tus pólizas jurídicas</Text>
+        {polizas.length ? polizas.map((r) => {
+          const st = POLIZA_STATUS[r.status];
+          const tone = st.tone === 'ok' ? colors.ok : st.tone === 'bad' ? colors.bad : st.tone === 'warn' ? colors.warn : colors.muted;
+          return (
+            <View key={r.id} style={[ui.card, { padding: 12, gap: 2 }]}>
+              <Text style={{ fontWeight: '600', color: colors.ink }}>Póliza {PAQUETES.find((p) => p.value === r.paquete)?.label} · {r.tipo_inmueble} en {r.municipio}</Text>
+              <Text style={ui.muted}>Inquilino: {r.inquilino_nombre}{r.precio_estimado ? ` · ${mxn(r.precio_estimado)} + IVA` : ''}{r.numero_poliza ? ` · ${r.numero_poliza}` : ''}</Text>
+              <Text style={{ color: tone, fontWeight: '700', fontSize: 12, textTransform: 'uppercase' }}>{st.label}</Text>
+            </View>
+          );
+        }) : <Text style={ui.muted}>Aún no solicitas pólizas.</Text>}
+        <Link href="/poliza" asChild><Pressable style={ui.btnGhost}><Text style={ui.btnGhostText}>Contratar póliza jurídica</Text></Pressable></Link>
         <Pressable style={ui.btnGhost} onPress={() => supabase.auth.signOut()}><Text style={ui.btnGhostText}>Cerrar sesión</Text></Pressable>
       </>)}
     </ScrollView>

@@ -11,6 +11,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="propiedad/[id]" options={{ title: 'Propiedad' }} />
         <Stack.Screen name="panel" options={{ title: 'Panel AMA' }} />
+        <Stack.Screen name="poliza" options={{ title: 'Póliza jurídica' }} />
       </Stack>
     </AuthProvider>
   );
