@@ -14,11 +14,18 @@ export const supabase = createClient(url || 'https://placeholder.supabase.co', a
     storage: Platform.OS === 'web' ? undefined : AsyncStorage,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: false,
+    detectSessionInUrl: Platform.OS === 'web',
   },
 });
 
 export function mediaUrl(path?: string | null): string | null {
   if (!path) return null;
   return supabase.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+
+/** En web, a dónde regresa el enlace de acceso del correo (debe estar en Supabase > Auth > URL Configuration). */
+export function authRedirect(): string | undefined {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+  const base = (process.env.EXPO_BASE_URL ?? '').replace(/\/+$/, '');
+  return `${window.location.origin}${base}/cuenta`;
 }

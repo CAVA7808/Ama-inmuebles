@@ -6,7 +6,7 @@ import { Cover } from '../../components/PropertyCard';
 import { money, STATUS_LABEL, type Property } from '../../lib/catalog';
 import { useAuth } from '../../lib/auth';
 import { mxn, PAQUETES, POLIZA_STATUS, type PolicyRequest } from '../../lib/polizas';
-import { supabase } from '../../lib/supabase';
+import { authRedirect, supabase } from '../../lib/supabase';
 import { colors, ui } from '../../lib/theme';
 
 const statusColor = { en_revision: colors.warn, publicada: colors.ok, rechazada: colors.bad } as const;
@@ -19,9 +19,9 @@ function Login() {
 
   async function send() {
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) { setMsg('Escribe un correo válido.'); return; }
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim() });
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: authRedirect() } });
     if (error) setMsg(`No se pudo enviar el código (${error.message}). Intenta en un minuto.`);
-    else { setSent(true); setMsg('Te enviamos un código de 6 dígitos a tu correo.'); }
+    else { setSent(true); setMsg('Te enviamos un correo: escribe aquí el código de 6 dígitos o abre el enlace desde este mismo navegador.'); }
   }
   async function verify() {
     const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'email' });
