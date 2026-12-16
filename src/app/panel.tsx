@@ -20,6 +20,7 @@ export default function Panel() {
   const [contacts, setContacts] = useState<Record<string, Contact>>({});
   const [leads, setLeads] = useState<Lead[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [ebMsg, setEbMsg] = useState<Record<string, string>>({});
 
   const load = useCallback(async () => {
     const [p, c, l] = await Promise.all([
@@ -39,6 +40,16 @@ export default function Panel() {
   async function setStatus(p: Property, status: Property['status']) {
     setBusy(p.id);
     await supabase.from('properties').update({ status, published_at: status === 'publicada' ? new Date().toISOString() : null }).eq('id', p.id);
+    setBusy(null); load();
+  }
+
+  async function enviarEasyBroker(p: Property) {
+    setBusy(p.id);
+    const { data, error } = await supabase.functions.invoke('easybroker', { body: { id: p.id } });
+    const texto = error ? 'No se pudo contactar el servicio. ¿Ya se instaló la función "easybroker"?'
+      : data?.omitido ? 'Falta la API key de EasyBroker en Supabase.'
+      : data?.error ?? data?.aviso ?? `Enviada a EasyBroker (${data?.eb_id ?? 'sin ID'}). Los portales tardan de 15 a 30 minutos.`;
+    setEbMsg((m) => ({ ...m, [p.id]: texto }));
     setBusy(null); load();
   }
 
@@ -68,9 +79,18 @@ export default function Panel() {
                   <Pressable style={ui.btn} disabled={busy === p.id} onPress={() => setStatus(p, 'publicada')}><Text style={ui.btnText}>Publicar</Text></Pressable>
                   <Pressable style={[ui.btnGhost, { borderColor: colors.bad }]} disabled={busy === p.id} onPress={() => setStatus(p, 'rechazada')}><Text style={{ color: colors.bad, fontWeight: '700' }}>No aprobar</Text></Pressable>
                 </>) : (
-                  <Pressable style={[ui.btnGhost, { borderColor: colors.bad }]} disabled={busy === p.id} onPress={() => setStatus(p, 'en_revision')}><Text style={{ color: colors.bad, fontWeight: '700' }}>Quitar del catálogo</Text></Pressable>
+                  <>
+                    <Pressable style={ui.btnGhost} disabled={busy === p.id} onPress={() => enviarEasyBroker(p)}><Text style={ui.btnGhostText}>{p.eb_id ? 'Actualizar en EasyBroker' : 'Enviar a EasyBroker'}</Text></Pressable>
+                    <Pressable style={[ui.btnGhost, { borderColor: colors.bad }]} disabled={busy === p.id} onPress={() => setStatus(p, 'en_revision')}><Text style={{ color: colors.bad, fontWeight: '700' }}>Quitar del catálogo</Text></Pressable>
+                  </>
                 )}
               </View>
+              {tab === 'pub' ? <Text style={[ui.muted, { fontSize: 12, color: p.eb_estado === 'error' || p.eb_error ? colors.bad : colors.muted }]}>
+                {ebMsg[p.id] ?? (p.eb_error ? `EasyBroker: ${p.eb_error}`
+                  : p.eb_estado === 'published' ? `En EasyBroker y portales (${p.eb_id})`
+                  : p.eb_estado === 'not_published' ? `En EasyBroker como borrador (${p.eb_id})`
+                  : 'Aún no está en EasyBroker.')}
+              </Text> : null}
               {tab === 'pend' ? <Text style={[ui.muted, { fontSize: 12 }]}>Antes de publicar: checklist del Módulo 1 y contrato de exclusividad firmado.</Text> : null}
             </View>
           </View>

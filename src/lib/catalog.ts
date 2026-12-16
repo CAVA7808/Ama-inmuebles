@@ -12,6 +12,7 @@ export interface Property {
   tipo: string;
   municipio: string;
   direccion: string;
+  codigo_postal: string | null;
   precio: number | null;
   moneda: 'MXN' | 'USD';
   terreno_m2: number | null;
@@ -29,6 +30,10 @@ export interface Property {
   sesion: Sesion | null;
   created_at: string;
   published_at: string | null;
+  eb_id: string | null;
+  eb_estado: 'published' | 'not_published' | 'error' | null;
+  eb_error: string | null;
+  eb_sync_at: string | null;
 }
 
 export const MUNICIPIOS = [
