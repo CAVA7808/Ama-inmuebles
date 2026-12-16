@@ -33,7 +33,7 @@ export default function Catalogo() {
   const header = (
     <View style={{ gap: 14, paddingBottom: 6 }}>
       <Text style={ui.h1}>Naves, locales y casas en el área metropolitana de Monterrey</Text>
-      <Text style={ui.muted}>Cada inmueble pasa por revisión legal de nuestro equipo de abogados antes de publicarse.</Text>
+      <Text style={ui.muted}>Cada inmueble pasa por revisión legal de nuestro equipo de abogados antes de publicarse. <Link href="/nosotros" style={{ color: colors.accent, fontWeight: '700' }}>Quiénes somos →</Link></Text>
       <Link href="/poliza" asChild>
         <Pressable style={StyleSheet.flatten([ui.notice, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }])} accessibilityRole="link">
           <Text style={{ color: colors.ink, flexShrink: 1 }}><Text style={{ fontWeight: '700' }}>¿Rentas tu inmueble?</Text> Protégelo con nuestra póliza jurídica: investigación del inquilino, contrato y juicio con abogados propios.</Text>
