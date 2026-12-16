@@ -53,6 +53,8 @@ export default function Publicar() {
     const missing = !op ? 'la operación' : !giro ? 'el giro' : !tipo ? 'el tipo' : !mun ? 'el municipio' : !f.direccion?.trim() ? 'la ubicación'
       : !f.precio?.trim() ? 'el precio' : !f.nombre?.trim() ? 'tu nombre' : !f.telefono?.trim() ? 'tu teléfono' : null;
     if (missing) { setMsg(`Falta ${missing}.`); return; }
+    const cp = f.cp?.trim() || null;
+    if (cp && !/^\d{5}$/.test(cp)) { setMsg('El código postal debe tener 5 dígitos.'); return; }
     if (!legal) { setMsg('Acepta la declaración y el aviso de privacidad para enviar.'); return; }
     const big = [...fotos, video].find((a) => a?.fileSize && a.fileSize > MAX_BYTES);
     if (big) { setMsg('Un archivo pesa más de 50 MB. Redúcelo e intenta de nuevo.'); return; }
@@ -66,7 +68,7 @@ export default function Publicar() {
       setMsg('Guardando…');
       const ind = giro === 'industrial', res = giro === 'residencial';
       const { data, error } = await supabase.from('properties').insert({
-        operacion: op, giro, tipo, municipio: mun, direccion: f.direccion.trim(), precio: num(f.precio), moneda,
+        operacion: op, giro, tipo, municipio: mun, direccion: f.direccion.trim(), codigo_postal: cp, precio: num(f.precio), moneda,
         terreno_m2: num(f.terreno ?? ''), construccion_m2: num(f.construccion ?? ''),
         altura_m: ind ? num(f.altura ?? '') : null, kva: ind ? num(f.kva ?? '') : null, andenes: ind ? num(f.andenes ?? '') : null, carga_ton_m2: ind ? num(f.carga ?? '') : null,
         recamaras: res ? num(f.recamaras ?? '') : null, banos: res ? num(f.banos ?? '') : null, estacionamientos: res ? num(f.est ?? '') : null,
@@ -94,7 +96,10 @@ export default function Publicar() {
       <Choice label="Giro" value={giro} onChange={(g) => { setGiro(g); setTipo(null); }} options={[{ value: 'industrial', label: 'Industrial' }, { value: 'comercial', label: 'Comercial' }, { value: 'residencial', label: 'Residencial' }]} />
       {giro ? <Choice label="Tipo" value={tipo} onChange={setTipo} options={TIPOS[giro].map((t) => ({ value: t, label: t }))} /> : null}
       <Choice label="Municipio" value={mun} onChange={setMun} options={MUNICIPIOS.map((m) => ({ value: m, label: m }))} />
-      <View style={ui.row}><Field label="Colonia, parque industrial o calle" value={f.direccion ?? ''} onChangeText={set('direccion')} maxLength={160} /></View>
+      <View style={ui.row}>
+        <Field label="Colonia, parque industrial o calle" value={f.direccion ?? ''} onChangeText={set('direccion')} maxLength={160} />
+        <Field label="Código postal (opcional)" value={f.cp ?? ''} onChangeText={set('cp')} keyboardType="numeric" maxLength={5} />
+      </View>
       <View style={ui.row}>
         <Field label={op === 'renta' ? 'Renta mensual' : 'Precio'} value={f.precio ?? ''} onChangeText={set('precio')} keyboardType="numeric" />
         <Choice label="Moneda" value={moneda} onChange={setMoneda} options={[{ value: 'MXN', label: 'MXN' }, { value: 'USD', label: 'USD' }]} />

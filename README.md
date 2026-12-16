@@ -53,6 +53,24 @@ npx supabase secrets set RESEND_API_KEY=... AVISOS_EMAIL_FROM="AMA <avisos@tudom
 ```
 4. En **Database > Webhooks** crea dos webhooks (INSERT en `properties` y en `leads`) hacia la función `notificar`, con el encabezado `x-webhook-secret` igual a `WEBHOOK_SECRET`.
 
+## 6. Publicar en portales con EasyBroker (opcional)
+La web y la app siguen siendo la base. EasyBroker solo sirve de canal: cuando apruebas una propiedad en el Panel AMA, se manda sola a EasyBroker y de ahí a los portales que conectes (Inmuebles24, Vivanuncios, Lamudi, Mercado Libre, Pincali...). Requiere un plan de paga de EasyBroker.
+1. Corre una vez `supabase/migrations/003_easybroker.sql` en el SQL Editor (agrega el código postal y el estado de EasyBroker).
+2. En EasyBroker: **Configuraciones > API para programadores**, copia la API key.
+3. Publica la función y sus secretos:
+```
+npx supabase functions deploy easybroker --no-verify-jwt
+npx supabase secrets set EASYBROKER_API_KEY=... EASYBROKER_AGENT=amacorporativo@gmail.com WEBHOOK_SECRET=...
+```
+4. En **Database > Webhooks** crea un webhook en `properties` para **UPDATE** y **DELETE** hacia la función `easybroker`, con el encabezado `x-webhook-secret` igual a `WEBHOOK_SECRET`.
+
+Cómo funciona:
+- **Publicar** en el Panel la crea en EasyBroker como publicada. **Quitar del catálogo** o borrarla la pasa a "no publicada" (sale de los portales, no se borra).
+- En "Publicadas" cada ficha dice su estado en EasyBroker y tiene el botón **Enviar a EasyBroker** para reintentar o actualizar cambios.
+- EasyBroker exige la colonia tal como la tiene registrada. La función la busca con el código postal y el texto de la dirección; si no la reconoce, la sube como borrador para que corrijas la ubicación en EasyBroker.
+- Las fotos se mandan por URL (EasyBroker pide mínimo 500 px y máximo 6 MB). Los videos no, porque EasyBroker solo acepta enlaces de YouTube.
+- Para probar sin cuenta: `EASYBROKER_API_URL=https://api.stagingeb.com/v1` con la llave de pruebas de https://dev.easybroker.com/docs/api-de-easybroker
+
 ## Estructura
 ```
 src/app/            pantallas (cada archivo es una ruta)
@@ -64,4 +82,5 @@ src/app/            pantallas (cada archivo es una ruta)
 src/lib/            Supabase, sesión, catálogo, estilos
 supabase/schema.sql tablas, reglas de acceso y almacenamiento
 supabase/functions/notificar  avisos por correo y WhatsApp
+supabase/functions/easybroker propiedades aprobadas -> EasyBroker -> portales
 ```
