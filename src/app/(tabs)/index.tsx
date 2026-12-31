@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { Link, useFocusEffect } from 'expo-router';
 import { Choice } from '../../components/Field';
 import { PropertyCard } from '../../components/PropertyCard';
+import { Redes } from '../../components/Redes';
 import { MUNICIPIOS, type Giro, type Operacion, type Property } from '../../lib/catalog';
 import { isConfigured, supabase } from '../../lib/supabase';
 import { colors, ui } from '../../lib/theme';
@@ -57,6 +58,7 @@ export default function Catalogo() {
       contentContainerStyle={[ui.pad, { maxWidth: 1160, width: '100%', alignSelf: 'center' }]}
       columnWrapperStyle={cols > 1 ? { gap: 16 } : undefined}
       ListHeaderComponent={header}
+      ListFooterComponent={<Redes />}
       renderItem={({ item }) => <View style={{ flex: 1 / cols }}><PropertyCard p={item} /></View>}
       refreshControl={<RefreshControl refreshing={loading && items.length > 0} onRefresh={load} />}
       ListEmptyComponent={loading ? <ActivityIndicator color={colors.accent} style={{ marginTop: 32 }} /> : (
